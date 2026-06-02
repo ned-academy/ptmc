@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTMC NED Academy – YouTube Performance Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #FF0000;
+    --red-dim: #cc0000;
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #FF0000;
+    --gold: #FFD700;
+    --green: #4ade80;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+  /* SLIDE ENGINE */
+  #deck { width: 100%; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(20px);
+    overflow-y: auto;
+    padding: 48px 60px 80px;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all;
+    transform: translateY(0);
+  }
+
+  /* NAV BAR */
+  #nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 60px;
+    background: rgba(10,10,10,0.95);
+    border-top: 1px solid var(--border);
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  #nav button {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 24px; border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  #nav button:hover { background: var(--red); border-color: var(--red); }
+  #progress-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border); cursor: pointer; transition: all 0.3s;
+  }
+  .dot.active { background: var(--red); transform: scale(1.3); }
+  #slide-count { font-size: 12px; color: var(--muted); min-width: 60px; text-align: right; }
+
+  /* TYPOGRAPHY */
+  .slide-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); font-weight: 600; margin-bottom: 12px;
+  }
+  h1.display {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 68px);
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  h2.section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 3.5vw, 44px);
+    line-height: 1.1;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+  .subtitle { font-size: 16px; color: var(--muted); line-height: 1.6; max-width: 600px; }
+
+  /* COVER SLIDE */
+  .cover-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    min-height: calc(100vh - 128px); align-items: center;
+  }
+  .cover-left {}
+  .cover-right {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .cover-stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 20px;
+    transition: transform 0.2s;
+  }
+  .cover-stat:hover { transform: translateY(-3px); border-color: var(--red); }
+  .cover-stat .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 2.5vw, 32px);
+    color: var(--text); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .cover-stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .cover-stat .icon { font-size: 22px; margin-bottom: 10px; }
+  .red-accent { color: var(--red); }
+  .gold-accent { color: var(--gold); }
+  .green-accent { color: var(--green); }
+  .blue-accent { color: var(--blue); }
+
+  /* DIVIDER */
+  .h-rule { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* CARDS */
+  .card-grid { display: grid; gap: 16px; }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--red);
+  }
+  .card.gold::before { background: var(--gold); }
+  .card.green::before { background: var(--green); }
+  .card.blue::before { background: var(--blue); }
+  .card-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 2.8vw, 38px);
+    line-height: 1; margin-bottom: 6px;
+  }
+  .card-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .card-sub { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+  /* TABLES */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted); font-weight: 500;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .data-table td {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface2); }
+  .data-table .rank { color: var(--muted); font-size: 11px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 100px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge.up { background: rgba(74,222,128,0.15); color: var(--green); }
+  .badge.down { background: rgba(255,0,0,0.15); color: var(--red); }
+  .badge.neutral { background: rgba(96,165,250,0.15); color: var(--blue); }
+
+  /* CHART CONTAINERS */
+  .chart-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 20px;
+    position: relative;
+  }
+  .chart-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); margin-bottom: 16px; font-weight: 600;
+  }
+  canvas { max-height: 280px; }
+
+  /* TWO-COL LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* INSIGHT BLOCK */
+  .insight {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px; background: var(--surface2);
+    border-radius: 10px; margin-bottom: 12px;
+    border-left: 3px solid var(--red);
+  }
+  .insight.gold { border-left-color: var(--gold); }
+  .insight.green { border-left-color: var(--green); }
+  .insight.blue { border-left-color: var(--blue); }
+  .insight-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .insight-text { font-size: 13px; line-height: 1.6; color: #ccc; }
+  .insight-text strong { color: var(--text); }
+
+  /* PROGRESS BARS */
+  .progress-row { margin-bottom: 14px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; transition: width 1s ease; }
+
+  /* SCROLLABLE TABLE WRAP */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  .table-wrap .data-table th:first-child,
+  .table-wrap .data-table td:first-child { padding-left: 20px; }
+
+  /* SLIDE-SPECIFIC */
+  .cover-logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 32px; font-size: 13px; color: var(--muted);
+  }
+  .yt-icon { color: var(--red); font-size: 20px; }
+  .yoy-box {
+    background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(255,0,0,0.05));
+    border: 1px solid rgba(255,0,0,0.3); border-radius: 12px;
+    padding: 24px; text-align: center; margin-top: 24px;
+  }
+  .yoy-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 56px; color: var(--red); line-height: 1;
+  }
+  .yoy-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* KPI PILL */
+  .kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .kpi-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px;
+  }
+  .kpi-pill .k-val { font-weight: 600; color: var(--text); }
+  .kpi-pill .k-lbl { color: var(--muted); font-size: 11px; }
+
+  /* Roadmap */
+  .roadmap-item {
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 20px; padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .roadmap-item:last-child { border-bottom: none; }
+  .roadmap-period {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; padding-top: 3px; font-weight: 600;
+  }
+  .roadmap-content h4 { font-size: 14px; color: var(--text); margin-bottom: 6px; }
+  .roadmap-content p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- SLIDE 0: COVER -->
+  <div class="slide active" id="slide-0">
+    <div class="cover-grid">
+      <div class="cover-left">
+        <div class="cover-logo">
+          <span class="yt-icon">▶</span>
+          YouTube Performance Report
+        </div>
+        <div class="slide-tag">Jan 2025 – May 2026</div>
+        <h1 class="display">PTMC<br><em style="color:var(--red)">NED Academy</em><br>Channel Report</h1>
+        <p class="subtitle">17 months of data across 827 uploads, 498K+ views, and a 271% year-over-year growth story.</p>
+        <div class="h-rule"></div>
+        <div class="kpi-row">
+          <div class="kpi-pill"><span class="k-val">498,697</span><span class="k-lbl">Total Views</span></div>
+          <div class="kpi-pill"><span class="k-val">6,762 hrs</span><span class="k-lbl">Watch Time</span></div>
+          <div class="kpi-pill"><span class="k-val">+4,515</span><span class="k-lbl">Net Subscribers</span></div>
+          <div class="kpi-pill"><span class="k-val">PKR 6,861</span><span class="k-lbl">Revenue</span></div>
+        </div>
+      </div>
+      <div class="cover-right">
+        <div class="cover-stat">
+          <div class="icon">📈</div>
+          <div class="num red-accent">498,697</div>
+          <div class="label">Total Views</div>
+        </div>
+        <div class="cover-stat">
+          <div class="icon">⏱️</div>
+          <div class="num blue-accent">6,762.6 h</div>
+          <div class="label">Watch Time</div>
+        </div>
+        <div class="cover-stat">
+          <div class="icon">👁️</div>
+          <div class="num">3.89M</div>
+          <div class="label">Impressions</div>
+        </div>
+        <div class="cover-stat">
+          <div class="icon">🎯</div>
+          <div class="num gold-accent">3.33%</div>
+          <div class="label">Click-Through Rate</div>
+        </div>
+        <div class="cover-stat">
+          <div class="icon">🔔</div>
+          <div class="num green-accent">+4,515</div>
+          <div class="label">Net Subscribers</div>
+        </div>
+        <div class="cover-stat">
+          <div class="icon">💰</div>
+          <div class="num">PKR 6,861</div>
+          <div class="label">Est. Revenue</div>
+        </div>
+        <div class="cover-stat" style="grid-column: span 2;">
+          <div class="icon">🎬</div>
+          <div class="num">827 <span style="font-size:18px;color:var(--muted)">uploads</span></div>
+          <div class="label">Total Content Published</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: GROWTH TRAJECTORY -->
+  <div class="slide" id="slide-1">
+    <div class="slide-tag">Performance Trajectory</div>
+    <h2 class="section-title">Monthly Views & Upload Activity</h2>
+    <div class="two-col" style="gap:20px; margin-bottom:20px;">
+      <div class="card">
+        <div class="card-num red-accent">271%</div>
+        <div class="card-label">YoY View Growth</div>
+        <div class="card-sub">Avg. monthly views: 11,880 (Jan–May 2025) → 44,128 (Jan–May 2026)</div>
+      </div>
+      <div class="card green">
+        <div class="card-num green-accent">60,622</div>
+        <div class="card-label">Peak Month — Sep 2025</div>
+        <div class="card-sub">Driven by PITP admissions campaign with 34 uploads at 1,783 views/upload</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Monthly Views (Jan 2025 – May 2026)</div>
+      <canvas id="monthlyViewsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: PERIOD COMPARISON -->
+  <div class="slide" id="slide-2">
+    <div class="slide-tag">Before vs After Breakout</div>
+    <h2 class="section-title">Pre vs Post Breakout Period</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">Average Monthly Views by Period</div>
+        <canvas id="periodCompareChart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Views per Upload Efficiency</div>
+        <canvas id="efficiencyChart"></canvas>
+      </div>
+    </div>
+    <div class="card-grid cols-4">
+      <div class="card">
+        <div class="card-num" style="font-size:22px;">14,969</div>
+        <div class="card-label">Avg/month Jan–Aug 2025</div>
+      </div>
+      <div class="card green">
+        <div class="card-num green-accent" style="font-size:22px;">42,105</div>
+        <div class="card-label">Avg/month Sep 25–May 26</div>
+      </div>
+      <div class="card">
+        <div class="card-num" style="font-size:22px;">375</div>
+        <div class="card-label">Views/upload Jan–Aug 2025</div>
+      </div>
+      <div class="card gold">
+        <div class="card-num gold-accent" style="font-size:22px;">746</div>
+        <div class="card-label">Views/upload Sep 25–May 26</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: CONTENT FORMAT MIX -->
+  <div class="slide" id="slide-3">
+    <div class="slide-tag">Content Strategy</div>
+    <h2 class="section-title">Content Type Performance</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">Views by Content Type</div>
+        <canvas id="contentViewsChart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Watch Time by Content Type</div>
+        <canvas id="contentWatchChart"></canvas>
+      </div>
+    </div>
+    <div class="card-grid cols-4">
+      <div class="card">
+        <div class="card-num red-accent">52.8%</div>
+        <div class="card-label">Shorts – Views Share</div>
+        <div class="card-sub">Discovery layer. Only 10.2% of watch time.</div>
+      </div>
+      <div class="card blue">
+        <div class="card-num blue-accent">89.3%</div>
+        <div class="card-label">Videos – Watch Time Share</div>
+        <div class="card-sub">Authority & depth engine. 43.9% views.</div>
+      </div>
+      <div class="card">
+        <div class="card-num">3.3%</div>
+        <div class="card-label">Posts – Views Share</div>
+        <div class="card-sub">Late-period community amplifier.</div>
+      </div>
+      <div class="card gold">
+        <div class="card-num gold-accent">0:23</div>
+        <div class="card-label">Shorts Avg View Duration</div>
+        <div class="card-sub">vs 1:39 for regular Videos.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: TRAFFIC SOURCES -->
+  <div class="slide" id="slide-4">
+    <div class="slide-tag">Discovery & Traffic</div>
+    <h2 class="section-title">Traffic Source Analysis</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">Views by Traffic Source</div>
+        <canvas id="trafficViewsChart"></canvas>
+      </div>
+      <div>
+        <div class="chart-wrap" style="margin-bottom:16px;">
+          <div class="chart-title">Watch Hours per 1,000 Views (Depth Score)</div>
+          <canvas id="depthChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-icon">🔍</div>
+      <div class="insight-text"><strong>Search = reach, not retention.</strong> YouTube Search drives 42.7% of views but only 11.1% of watch time. Average view duration from search: just 33 seconds.</div>
+    </div>
+    <div class="insight gold">
+      <div class="insight-icon">📋</div>
+      <div class="insight-text"><strong>Playlists are massively underused.</strong> Only 2.9% of views — but 18.0% of watch time and a stunning 5:00 average view duration. This is the biggest untapped opportunity.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: SEARCH SHIFT -->
+  <div class="slide" id="slide-5">
+    <div class="slide-tag">Discovery Evolution</div>
+    <h2 class="section-title">From External to Search-Led</h2>
+    <div class="chart-wrap" style="margin-bottom:20px;">
+      <div class="chart-title">Discovery Source Shift: Jan–May 2025 vs Jan–May 2026</div>
+      <canvas id="sourceShiftChart"></canvas>
+    </div>
+    <div class="card-grid cols-3">
+      <div class="card">
+        <div class="card-num" style="color:var(--blue)">18.3% → 56.9%</div>
+        <div class="card-label">YouTube Search Share</div>
+        <div class="card-sub">Channel is now search-led, a major structural shift.</div>
+      </div>
+      <div class="card">
+        <div class="card-num" style="color:var(--muted)">30.5% → 18.4%</div>
+        <div class="card-label">External Traffic Share</div>
+        <div class="card-sub">Still strong in absolute terms; driving deep watch time.</div>
+      </div>
+      <div class="card green">
+        <div class="card-num green-accent">34% → 62%</div>
+        <div class="card-label">Shorts Mix</div>
+        <div class="card-sub">Shorts now dominate the discovery layer.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: TOP VIDEOS -->
+  <div class="slide" id="slide-6">
+    <div class="slide-tag">Content Performance</div>
+    <h2 class="section-title">Top 10 Videos by Views</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Video Title</th>
+            <th>Duration</th>
+            <th>Views</th>
+            <th>Watch Time</th>
+            <th>Net Subs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank">1</td>
+            <td><strong>FREE COURSES AT NED UNIVERSITY…</strong></td>
+            <td>6 sec</td>
+            <td><strong class="red-accent">180,364</strong></td>
+            <td>227.3 h</td>
+            <td><span class="badge up">+401</span></td>
+          </tr>
+          <tr>
+            <td class="rank">2</td>
+            <td>PITP Phase II – Batch I – Admission Interviews…</td>
+            <td>61 sec</td>
+            <td>14,071</td>
+            <td>113.8 h</td>
+            <td><span class="badge up">+113</span></td>
+          </tr>
+          <tr>
+            <td class="rank">3</td>
+            <td>How registered participants can generate Fee Voucher…</td>
+            <td>33 sec</td>
+            <td>5,642</td>
+            <td>36.4 h</td>
+            <td><span class="badge up">+95</span></td>
+          </tr>
+          <tr>
+            <td class="rank">4</td>
+            <td>PITP II │ MOU Signing Ceremony │ Free Certifications…</td>
+            <td>57 sec</td>
+            <td>4,987</td>
+            <td>32.9 h</td>
+            <td><span class="badge up">+18</span></td>
+          </tr>
+          <tr>
+            <td class="rank">5</td>
+            <td>Aftab Rizvi Talks │ Conversation with Dr. Sarosh Hashmat Lodi…</td>
+            <td>36:30 min</td>
+            <td>4,717</td>
+            <td><strong class="gold-accent">410.3 h</strong></td>
+            <td><span class="badge up">+33</span></td>
+          </tr>
+          <tr>
+            <td class="rank">6</td>
+            <td>PITP Phase II – Interview Session Day 3</td>
+            <td>3:14 min</td>
+            <td>4,049</td>
+            <td>78.1 h</td>
+            <td><span class="badge up">+52</span></td>
+          </tr>
+          <tr>
+            <td class="rank">7</td>
+            <td>PITP Phase II │ Unlock Your Future with FREE IT Certifications…</td>
+            <td>3:24 min</td>
+            <td>3,466</td>
+            <td>73.8 h</td>
+            <td><span class="badge up">+67</span></td>
+          </tr>
+          <tr>
+            <td class="rank">8</td>
+            <td>PITP Phase II – Interview Session Day 4</td>
+            <td>2:50 min</td>
+            <td>3,353</td>
+            <td>58.9 h</td>
+            <td><span class="badge up">+45</span></td>
+          </tr>
+          <tr>
+            <td class="rank">9</td>
+            <td>PITP Phase II Batch 1 – Day 1…</td>
+            <td>3:30 min</td>
+            <td>2,862</td>
+            <td>56.4 h</td>
+            <td><span class="badge up">+19</span></td>
+          </tr>
+          <tr>
+            <td class="rank">10</td>
+            <td>Mohammad Ahmed Siddiqui</td>
+            <td>3:27 min</td>
+            <td>2,700</td>
+            <td>35.3 h</td>
+            <td><span class="badge up">+84</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="insight" style="margin-top:16px;">
+      <div class="insight-icon">⚠️</div>
+      <div class="insight-text"><strong>Top 1 video = 36.2% of ALL channel views.</strong> The #1 video alone generated 180,364 views. Top 10 videos account for 45.4% of total views — high concentration risk.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: CONTENT BUCKETS -->
+  <div class="slide" id="slide-7">
+    <div class="slide-tag">Editorial Analysis</div>
+    <h2 class="section-title">Content Category Breakdown</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">Views by Content Bucket</div>
+        <canvas id="bucketViewsChart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Watch Hours by Content Bucket</div>
+        <canvas id="bucketWatchChart"></canvas>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Videos</th>
+            <th>Views</th>
+            <th>View %</th>
+            <th>Watch Hrs</th>
+            <th>Subs / 1K Views</th>
+            <th>Avg View Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Program Discovery & Admissions</strong></td>
+            <td>293</td>
+            <td><strong>361,296</strong></td>
+            <td><span class="badge neutral">80.8%</span></td>
+            <td>3,026.5 h</td>
+            <td>5.2</td>
+            <td>53 sec</td>
+          </tr>
+          <tr>
+            <td>Talk Shows & Podcasts</td>
+            <td>34</td>
+            <td>21,886</td>
+            <td>4.9%</td>
+            <td><strong class="gold-accent">1,955.5 h</strong></td>
+            <td><span class="green-accent">15.9</span></td>
+            <td><strong>363 sec</strong></td>
+          </tr>
+          <tr>
+            <td>Events & Ceremonies</td>
+            <td>21</td>
+            <td>10,934</td>
+            <td>2.4%</td>
+            <td>653.9 h</td>
+            <td>7.2</td>
+            <td>158 sec</td>
+          </tr>
+          <tr>
+            <td>Religious & Cultural</td>
+            <td>11</td>
+            <td>8,687</td>
+            <td>1.9%</td>
+            <td>103.9 h</td>
+            <td><span class="red-accent">40.9</span></td>
+            <td>42 sec</td>
+          </tr>
+          <tr>
+            <td>Student Stories & Testimonials</td>
+            <td>27</td>
+            <td>8,249</td>
+            <td>1.8%</td>
+            <td>85.6 h</td>
+            <td>7.6</td>
+            <td>40 sec</td>
+          </tr>
+          <tr>
+            <td>Other / Uncategorised</td>
+            <td>114</td>
+            <td>36,334</td>
+            <td>8.1%</td>
+            <td>765.4 h</td>
+            <td>14.5</td>
+            <td>85 sec</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: GEOGRAPHY -->
+  <div class="slide" id="slide-8">
+    <div class="slide-tag">Audience Geography</div>
+    <h2 class="section-title">Geographic Distribution</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">Views by Country (Top 10)</div>
+        <canvas id="geoViewsChart"></canvas>
+      </div>
+      <div>
+        <div class="chart-wrap" style="margin-bottom:16px;">
+          <div class="chart-title">Avg View Duration by Country (minutes)</div>
+          <canvas id="geoDurationChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card-grid cols-3">
+      <div class="card">
+        <div class="card-num red-accent">90.54%</div>
+        <div class="card-label">Pakistan – Dominant Audience</div>
+        <div class="card-sub">451,496 views. Core audience aligned with institutional mandate.</div>
+      </div>
+      <div class="card blue">
+        <div class="card-num blue-accent">3:28</div>
+        <div class="card-label">USA – Highest Avg. View Duration</div>
+        <div class="card-sub">1,046 views but 60.7 hours of watch time — very high intent.</div>
+      </div>
+      <div class="card gold">
+        <div class="card-num gold-accent">3:00</div>
+        <div class="card-label">Canada – Strong Engagement</div>
+        <div class="card-sub">Diaspora audience consumes longer, authority-format content.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: CTR ANALYSIS -->
+  <div class="slide" id="slide-9">
+    <div class="slide-tag">Click-Through & Monetisation</div>
+    <h2 class="section-title">CTR, RPM & Monetisation</h2>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="chart-wrap">
+        <div class="chart-title">CTR by Traffic Source (%)</div>
+        <canvas id="ctrChart"></canvas>
+      </div>
+      <div>
+        <div class="insight" style="margin-bottom:12px;">
+          <div class="insight-icon">✅</div>
+          <div class="insight-text"><strong>Search, Browse & Playlist CTR (4.1–4.2%)</strong> are healthy and above PTMC's 3.33% overall rate.</div>
+        </div>
+        <div class="insight down" style="border-left-color:var(--red)">
+          <div class="insight-icon">⚠️</div>
+          <div class="insight-text"><strong>Suggested Videos CTR = 1.53%</strong> — the weakest surface. Content can hold attention (2:48 avg duration) but isn't winning the click. A packaging/thumbnail issue.</div>
+        </div>
+        <div class="insight gold">
+          <div class="insight-icon">💡</div>
+          <div class="insight-text"><strong>RPM = PKR 13.76</strong> per 1,000 views. Modest due to Pakistan-dominant audience (lower CPM geography) and high Shorts share.</div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <div class="card-num" style="font-size:22px;">PKR 6,861.60</div>
+          <div class="card-label">Total Estimated Revenue</div>
+          <div class="card-sub">Improvement path: longer 8+ min videos, playlists, mid-rolls on archives.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: ACTION PLAN -->
+  <div class="slide" id="slide-10">
+    <div class="slide-tag">Strategic Roadmap</div>
+    <h2 class="section-title">Priority Action Plan</h2>
+    <div class="two-col">
+      <div>
+        <div class="insight" style="margin-bottom:10px;">
+          <div class="insight-icon">🎯</div>
+          <div class="insight-text"><strong>Two-Track Editorial Model</strong> — Shorts/utility videos for reach + authority long-form for watch time & subscribers.</div>
+        </div>
+        <div class="insight gold" style="margin-bottom:10px;">
+          <div class="insight-icon">📋</div>
+          <div class="insight-text"><strong>Build Playlist Architecture</strong> — Series playlists for Admissions, PITP, Talks, Events, Student Stories. Target: raise playlist watch-time from 18% → 22%.</div>
+        </div>
+        <div class="insight green" style="margin-bottom:10px;">
+          <div class="insight-icon">🖼️</div>
+          <div class="insight-text"><strong>Redesign Thumbnails</strong> — One face/focal subject, one headline, one brand mark. Lift overall CTR from 3.33% → 4.2%.</div>
+        </div>
+        <div class="insight blue" style="margin-bottom:10px;">
+          <div class="insight-icon">🔤</div>
+          <div class="insight-text"><strong>Front-Load Titles with Search Intent</strong> — Utility keywords (FREE, How, Admission, Interview) drove 54.9% of views in top-500 export.</div>
+        </div>
+        <div class="insight" style="margin-bottom:10px; border-left-color:#a78bfa;">
+          <div class="insight-icon">📈</div>
+          <div class="insight-text"><strong>Refresh Evergreen Archive</strong> — New "How to apply," "Fee voucher," and "Free courses" videos every admissions cycle. Reduce dependence on one 180K-view outlier.</div>
+        </div>
+      </div>
+      <div>
+        <div class="roadmap-item">
+          <div class="roadmap-period">30 Days</div>
+          <div class="roadmap-content">
+            <h4>Standardise Templates</h4>
+            <p>Create series templates for Admissions, Talks, PITP, Student Stories. 3–4 Shorts/week + 1–2 long-form/week.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-period">90 Days</div>
+          <div class="roadmap-content">
+            <h4>Double Down on Evergreen + Playlists</h4>
+            <p>12–16 Shorts/month, 6–8 videos/month. Track CTR by series, AVD by source. Build playlist chains.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-period">6 Months</div>
+          <div class="roadmap-content">
+            <h4>Expand Authority Content</h4>
+            <p>2 collaboration-led long-form episodes/month. Enable mid-rolls on archives. Improve RPM to PKR 16+.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-period">12 Months</div>
+          <div class="roadmap-content">
+            <h4>Repeatable Media Property</h4>
+            <p>Mature two-track calendar by academic cycle. Quarterly strategy reviews. Target 70K avg monthly views.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: KPI TARGETS -->
+  <div class="slide" id="slide-11">
+    <div class="slide-tag">Smart KPIs</div>
+    <h2 class="section-title">6 & 12 Month KPI Targets</h2>
+    <div class="chart-wrap" style="margin-bottom:20px;">
+      <div class="chart-title">KPI Progress: Current Baseline vs Targets</div>
+      <canvas id="kpiChart"></canvas>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>KPI</th>
+            <th>Current Baseline</th>
+            <th>6-Month Target</th>
+            <th>12-Month Target</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Avg Monthly Views</td>
+            <td>44,128</td>
+            <td class="gold-accent">55,000</td>
+            <td class="green-accent">70,000</td>
+          </tr>
+          <tr>
+            <td>Overall Impressions CTR</td>
+            <td>3.33%</td>
+            <td class="gold-accent">3.80%</td>
+            <td class="green-accent">4.20%</td>
+          </tr>
+          <tr>
+            <td>Recommendation Traffic Share</td>
+            <td>~6.4%</td>
+            <td class="gold-accent">10%</td>
+            <td class="green-accent">15%</td>
+          </tr>
+          <tr>
+            <td>Playlist Watch-Time Share</td>
+            <td>18.0%</td>
+            <td class="gold-accent">20%</td>
+            <td class="green-accent">22%</td>
+          </tr>
+          <tr>
+            <td>Net Subs per 1,000 Views</td>
+            <td>9.05</td>
+            <td class="gold-accent">10.0</td>
+            <td class="green-accent">11.5</td>
+          </tr>
+          <tr>
+            <td>RPM</td>
+            <td>PKR 13.76</td>
+            <td class="gold-accent">PKR 16.00</td>
+            <td class="green-accent">PKR 18.00+</td>
+          </tr>
+          <tr>
+            <td>Top Single Video Share of Views</td>
+            <td class="red-accent">36.2%</td>
+            <td class="gold-accent">&lt;25%</td>
+            <td class="green-accent">&lt;15%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDE 12: CLOSING -->
+  <div class="slide" id="slide-12">
+    <div style="display:flex; align-items:center; justify-content:center; min-height: calc(100vh - 128px);">
+      <div style="text-align:center; max-width:680px;">
+        <div class="slide-tag" style="text-align:center;">Summary</div>
+        <h1 class="display" style="margin-bottom:24px;">The Channel is <em style="color:var(--red)">Growing.<br>Now Go Deeper.</em></h1>
+        <p class="subtitle" style="margin:0 auto 32px; text-align:center;">PTMC NED Academy has proven it can be found. The next chapter is about being <strong style="color:var(--text)">remembered</strong> — through better playlists, stronger thumbnails, authority content, and smarter monetisation.</p>
+        <div class="card-grid cols-3" style="text-align:left; margin-bottom:24px;">
+          <div class="card">
+            <div class="card-num red-accent" style="font-size:20px;">Search-Led</div>
+            <div class="card-label">Keep the engine running</div>
+          </div>
+          <div class="card gold">
+            <div class="card-num gold-accent" style="font-size:20px;">Playlist-First</div>
+            <div class="card-label">Build session depth</div>
+          </div>
+          <div class="card green">
+            <div class="card-num green-accent" style="font-size:20px;">Authority Content</div>
+            <div class="card-label">Earn watch time & trust</div>
+          </div>
+        </div>
+        <p style="font-size:12px; color: var(--muted);">PTMC NED Academy · YouTube Performance Report · Jan 2025 – May 2026</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<div id="nav">
+  <button onclick="changeSlide(-1)">← Previous</button>
+  <div id="progress-dots"></div>
+  <span id="slide-count">1 / 13</span>
+  <button onclick="changeSlide(1)">Next →</button>
+</div>
+
+<script>
+  const TOTAL = 13;
+  let current = 0;
+
+  // Build dots
+  const dotsEl = document.getElementById('progress-dots');
+  for(let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL-1, n));
+    document.getElementById('slide-' + current).classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    document.getElementById('slide-count').textContent = (current+1) + ' / ' + TOTAL;
+  }
+  function changeSlide(d) { goTo(current + d); }
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  // ---- CHARTS ----
+  Chart.defaults.color = '#888';
+  Chart.defaults.borderColor = '#2a2a2a';
+  Chart.defaults.font.family = 'DM Sans';
+
+  const RED = '#FF0000';
+  const GOLD = '#FFD700';
+  const GREEN = '#4ade80';
+  const BLUE = '#60a5fa';
+  const PURPLE = '#a78bfa';
+  const ORANGE = '#fb923c';
+
+  // Monthly Views
+  new Chart(document.getElementById('monthlyViewsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26'],
+      datasets: [{
+        label: 'Views',
+        data: [6396,6802,17782,12752,15668,12546,16890,30919,60622,36886,33101,27692,43344,34642,28990,54856,58809],
+        backgroundColor: (ctx) => ctx.dataIndex === 8 ? GOLD : (ctx.dataIndex >= 12 ? 'rgba(255,0,0,0.7)' : 'rgba(255,0,0,0.4)'),
+        borderRadius: 4,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#2a2a2a' } }, x: { grid: { display: false } } } }
+  });
+
+  // Period Compare
+  new Chart(document.getElementById('periodCompareChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan–May 2025', 'Jan–Aug 2025', 'Sep 25–May 26', 'Jan–May 2026'],
+      datasets: [{ label: 'Avg Monthly Views', data: [11880, 14969, 42105, 44128], backgroundColor: [RED+'66', RED+'44', GREEN+'99', GREEN], borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#2a2a2a' } }, x: { grid: { display: false } } } }
+  });
+
+  // Efficiency
+  new Chart(document.getElementById('efficiencyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan–May 2025', 'Jan–Aug 2025', 'Sep 25–May 26', 'Jan–May 2026'],
+      datasets: [{ label: 'Views per Upload', data: [294, 375, 746, 643], backgroundColor: [BLUE+'66', BLUE+'44', GOLD+'99', GOLD], borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#2a2a2a' } }, x: { grid: { display: false } } } }
+  });
+
+  // Content Views Pie
+  new Chart(document.getElementById('contentViewsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Shorts', 'Videos', 'Posts', 'Live'],
+      datasets: [{ data: [52.8, 43.9, 3.3, 0.1], backgroundColor: [RED, BLUE, GOLD, GREEN], borderWidth: 0 }]
+    },
+    options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Content Watch Pie
+  new Chart(document.getElementById('contentWatchChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Shorts', 'Videos', 'Posts', 'Live'],
+      datasets: [{ data: [10.2, 89.3, 0.2, 0.4], backgroundColor: [RED, BLUE, GOLD, GREEN], borderWidth: 0 }]
+    },
+    options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Traffic Views
+  new Chart(document.getElementById('trafficViewsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['YouTube Search','External','Channel Pages','Shorts Feed','Browse','Suggested','Playlists','Other'],
+      datasets: [{ data: [42.7, 24.8, 8.6, 6.9, 6.4, 3.2, 2.9, 4.5], backgroundColor: [RED, BLUE, GOLD, GREEN, PURPLE, ORANGE, '#f472b6', '#94a3b8'], borderWidth: 0 }]
+    },
+    options: { responsive: true, cutout: '55%', plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } }
+  });
+
+  // Depth (hours per 1k views)
+  new Chart(document.getElementById('depthChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Playlists','Suggested','Direct','Browse','Channel Pages','Notifications','External','Search','Shorts Feed'],
+      datasets: [{ label: 'Hrs/1K Views', data: [83.4, 45.5, 25.1, 19.9, 17.4, 16.3, 17.5, 3.5, 1.6], backgroundColor: [GOLD, GREEN, BLUE, BLUE+'99', BLUE+'77', PURPLE, ORANGE, RED, '#94a3b8'], borderRadius: 4 }]
+    },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#2a2a2a' } }, y: { grid: { display: false } } } }
+  });
+
+  // Source Shift
+  new Chart(document.getElementById('sourceShiftChart'), {
+    type: 'bar',
+    data: {
+      labels: ['YouTube Search', 'External', 'Channel Pages', 'Shorts Mix'],
+      datasets: [
+        { label: 'Jan–May 2025', data: [18.3, 30.5, null, 34.0], backgroundColor: RED + '66', borderRadius: 4 },
+        { label: 'Jan–May 2026', data: [56.9, 18.4, null, 62.0], backgroundColor: GREEN + 'aa', borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { grid: { color: '#2a2a2a' }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } } }
+  });
+
+  // Geo Views
+  new Chart(document.getElementById('geoViewsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['PK','IN','US','VN','CA','AE','SA','ID','BR','GB'],
+      datasets: [{ label: 'Views', data: [451496, 4441, 1046, 888, 439, 393, 333, 254, 239, 231], backgroundColor: [RED, BLUE+'aa', GREEN+'aa', GOLD+'aa', BLUE+'77', PURPLE+'aa', ORANGE+'aa', '#94a3b8', '#f472b6', '#67e8f9'], borderRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { type: 'logarithmic', grid: { color: '#2a2a2a' } }, x: { grid: { display: false } } } }
+  });
+
+  // Geo Duration
+  new Chart(document.getElementById('geoDurationChart'), {
+    type: 'bar',
+    data: {
+      labels: ['US','CA','GB','AE','SA','PK','IN'],
+      datasets: [{ label: 'Avg View Duration (min)', data: [3.47, 3.0, 2.0, 1.67, 1.85, 1.25, 1.2], backgroundColor: [GOLD, GREEN, BLUE, PURPLE, ORANGE, RED+'99', RED+'66'], borderRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#2a2a2a' }, ticks: { callback: v => v + 'm' } }, x: { grid: { display: false } } } }
+  });
+
+  // CTR
+  new Chart(document.getElementById('ctrChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Browse','Playlists','Search','Overall','Channel Pages','Suggested'],
+      datasets: [{ label: 'CTR (%)', data: [4.18, 4.12, 4.11, 3.33, 2.68, 1.53], backgroundColor: [GREEN, GREEN+'aa', BLUE, GOLD, ORANGE, RED], borderRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#2a2a2a' }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } } }
+  });
+
+  // Bucket Views
+  new Chart(document.getElementById('bucketViewsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Program Discovery & Admissions','Other','Talk Shows & Podcasts','Events & Ceremonies','Religious & Cultural','Student Stories'],
+      datasets: [{ data: [80.8, 8.1, 4.9, 2.4, 1.9, 1.8], backgroundColor: [RED, '#94a3b8', GOLD, BLUE, PURPLE, GREEN], borderWidth: 0 }]
+    },
+    options: { responsive: true, cutout: '60%', plugins: { legend: { position: 'right', labels: { font: { size: 10 } } } } }
+  });
+
+  // Bucket Watch
+  new Chart(document.getElementById('bucketWatchChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Program Discovery & Admissions','Talk Shows & Podcasts','Other','Events & Ceremonies','Religious & Cultural','Student Stories'],
+      datasets: [{ data: [45.9, 29.7, 11.6, 9.9, 1.6, 1.3], backgroundColor: [RED, GOLD, '#94a3b8', BLUE, PURPLE, GREEN], borderWidth: 0 }]
+    },
+    options: { responsive: true, cutout: '60%', plugins: { legend: { position: 'right', labels: { font: { size: 10 } } } } }
+  });
+
+  // KPI Chart
+  new Chart(document.getElementById('kpiChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Monthly Views (K)', 'CTR (%)', 'Rec. Traffic (%)', 'Playlist Watch (%)', 'Subs/1K Views', 'RPM (PKR)'],
+      datasets: [
+        { label: 'Current', data: [44.1, 3.33, 6.4, 18, 9.05, 13.76], backgroundColor: RED + '88', borderRadius: 4 },
+        { label: '6-Month Target', data: [55, 3.80, 10, 20, 10, 16], backgroundColor: GOLD + 'aa', borderRadius: 4 },
+        { label: '12-Month Target', data: [70, 4.20, 15, 22, 11.5, 18], backgroundColor: GREEN + 'aa', borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { grid: { color: '#2a2a2a' } }, x: { grid: { display: false } } } }
+  });
+</script>
+</body>
+</html>
